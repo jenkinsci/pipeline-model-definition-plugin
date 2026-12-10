@@ -536,7 +536,7 @@ class ModelValidatorImpl implements ModelValidator {
                         Messages.ModelValidatorImpl_InvalidSectionType("option", opt.name,
                             StageOptions.getAllowedOptionTypes().keySet()))
                     valid = false
-                } else if (Options.typeForKey(opt.name) == null) {
+                } else if (!opts.inStage && Options.typeForKey(opt.name) == null) {
                     errorCollector.error(opt,
                         Messages.ModelValidatorImpl_InvalidSectionType("option", opt.name,
                             Options.getAllowedOptionTypes().keySet()))

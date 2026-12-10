@@ -163,6 +163,8 @@ class ModelInterpreter implements Serializable {
                         if (skippedReason instanceof SkippedStageReason.Restart) {
                             skippedReason = null
                         }
+                    } else if (parent == null && thisStage.options?.options?.containsKey("runOnRestart")) {
+                        skippedReason = null
                     } else {
                         // If we skipped for restart and this isn't the restarted name, create a new reason.
                         skippedReason = new SkippedStageReason.Restart(thisStage.name, restartedStageName)
@@ -176,7 +178,7 @@ class ModelInterpreter implements Serializable {
                         firstError = e
                     }
                 }
-                if (skippedForRestart) {
+                if (skippedForRestart && skippedReason instanceof SkippedStageReason.Restart) {
                     Utils.markStartAndEndNodesInStageAsNotExecuted(thisStage.name)
                 }
             }
