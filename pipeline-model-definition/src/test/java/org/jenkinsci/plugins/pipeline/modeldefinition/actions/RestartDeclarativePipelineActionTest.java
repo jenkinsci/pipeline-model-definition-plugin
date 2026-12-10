@@ -554,6 +554,37 @@ public class RestartDeclarativePipelineActionTest extends AbstractModelDefTest {
         j.assertLogNotContains("Stage \"post-restart\" skipped due to when conditional", b2);
     }
 
+    @Issue("JENKINS-53167")
+    @Test
+    public void runSetupOnRestart() throws Exception {
+        WorkflowRun first = expect(Result.SUCCESS, "restart", "runSetupOnRestart").go();
+        restartFromStageInUI(first, "Deploy");
+        j.waitUntilNoActivity();
+        WorkflowRun second = first.getParent().getBuildByNumber(2);
+        assertNotNull(second);
+        j.assertBuildStatusSuccess(second);
+        j.assertLogContains("Initializing workspace", second);
+        j.assertLogNotContains("Building artifact", second);
+        j.assertLogContains("Deploying artifact", second);
+
+        restartFromStageInUI(first, "Deploy");
+        j.waitUntilNoActivity();
+        WorkflowRun third = first.getParent().getBuildByNumber(3);
+        assertNotNull(third);
+        j.assertBuildStatus(Result.FAILURE, third);
+        j.assertLogContains("Initialization failed", third);
+        j.assertLogNotContains("Deploying artifact", third);
+
+        restartFromStageInUI(first, "Deploy");
+        j.waitUntilNoActivity();
+        WorkflowRun fourth = first.getParent().getBuildByNumber(4);
+        assertNotNull(fourth);
+        j.assertBuildStatusSuccess(fourth);
+        j.assertLogNotContains("Initializing workspace", fourth);
+        j.assertLogNotContains("Building artifact", fourth);
+        j.assertLogContains("Deploying artifact", fourth);
+    }
+
     @Issue("JENKINS-45455")
     @Test
     public void stashAndRestart() throws Exception {
